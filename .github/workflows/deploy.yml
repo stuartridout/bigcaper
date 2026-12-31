@@ -1,0 +1,73 @@
+name: Deploy
+
+# Puts the site on bigcapergames.com. It runs when somebody presses the button, or when a commit goes to the branch called
+# "deploy". Nothing runs on a push to main.
+#
+# It holds no secret. It signs in to Azure as bigcaper-deploy, which can change this one website and nothing else. What it
+# prints is public, because the repo is, so anything that says which subscription it's in is masked.
+on:
+  workflow_dispatch:
+  push:
+    branches: [deploy]
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: production
+      url: https://bigcapergames.com
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Read who it signs in as
+        id: who
+        run: jq -r '"tenant=\(.tenantId)", "client=\(.clientId)"' infra/deploy.json >> "$GITHUB_OUTPUT"
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ steps.who.outputs.client }}
+          tenant-id: ${{ steps.who.outputs.tenant }}
+          allow-no-subscriptions: true
+
+      - name: The site's key, for the next few minutes
+        run: |
+          echo "::add-mask::$(az account show --query id -o tsv)"
+          token=$(az staticwebapp secrets list -g bigcaper-prod -n bigcaper-swa --query properties.apiKey -o tsv)
+          echo "::add-mask::$token"; echo "SITE_TOKEN=$token" >> "$GITHUB_ENV"
+          echo "SITE=https://$(az staticwebapp show -g bigcaper-prod -n bigcaper-swa --query defaultHostname -o tsv)" >> "$GITHUB_ENV"
+
+      # So that anybody can see which commit's up
+      - run: echo "$GITHUB_SHA" > site/version.txt
+
+      - uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ env.SITE_TOKEN }}
+          action: upload
+          app_location: site
+          skip_app_build: true
+          skip_api_build: true
+
+      - name: It's up, and it's this one
+        run: |
+          for _ in $(seq 24); do
+            [ "$(curl -fsS -m 10 "$SITE/version.txt" || true)" = "$GITHUB_SHA" ] && { up=yes; break; }
+            sleep 5
+          done
+          [ -n "${up:-}" ] || { echo "::error::The new version didn't turn up in two minutes."; exit 1; }
+          curl -fsS -m 10 -D head.txt -o page.html "$SITE/"
+          grep -qi '^content-security-policy: ' head.txt || { echo "::error::The security headers are missing."; exit 1; }
+          grep -q '<title>Big Caper Games' page.html || { echo "::error::That isn't our front page."; exit 1; }
+          for file in $(grep -oE '(src|href)="/?[a-z][^":]*\.[a-z0-9]+"' page.html | cut -d'"' -f2 | sed 's#^/##' | sort -u); do
+            curl -fsS -m 10 -o /dev/null "$SITE/$file" || { echo "::error::$file isn't there."; exit 1; }
+          done
+          [ "$(curl -s -m 10 -o /dev/null -w '%{http_code}' "$SITE/nobody-here")" = 404 ] || { echo "::error::An address that isn't there should say 404."; exit 1; }
+          echo "It's up, and everything on it answers."

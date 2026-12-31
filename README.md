@@ -19,9 +19,18 @@ npx serve site
 | `site/404.html` | "There's nobody here" |
 | `site/staticwebapp.config.json` | Security headers, caching and the 404, for Azure Static Web Apps |
 | `site/assets`, `site/fonts` | Pictures and fonts. Nothing's fetched from anywhere else |
+| `infra` | The hosting: a free Azure Static Web App in a resource group of its own, `bigcaper-prod` |
+| `.github/workflows/deploy.yml` | Puts the site up, then checks that it's there |
+
+## Put it up
+
+Push the commit to the `deploy` branch, or press the button on the Actions tab. Nothing goes up on a push to `main`. It takes about a minute, and there's no secret to keep.
+
+To make the hosting again, or change it: sign in with `az login --use-device-code`, then `BIGCAPER_SUBSCRIPTION=<id> ./infra/provision.sh --look` to see what would change, and again without `--look` to do it. With `--domain` it says which records GoDaddy needs. This repo's public, so the subscription's id never goes in it.
 
 ## Rules
 
+- `bigcapergames.com` is the address. `bigcaper.com` and `bigcaperstudios.com` are forwarded to it at GoDaddy.
 - British English. Short sentences. No em dashes.
 - Red is the R and its arm, and nothing else. Yellow is the glove, and whatever it wants you to press.
 - The line's decoration. It stays behind the words, and the page has to make sense without it.
