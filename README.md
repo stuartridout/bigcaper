@@ -15,6 +15,7 @@ npx serve site
 | `site/index.html` | The page, words and all. The logo's drawn in it, finished, so it's right with no script |
 | `site/styles.css` | How it looks. The colours are at the top |
 | `site/caper.js` | The logo's movement: the arm, the taps, and the B looking round |
+| `site/sound.js` | What the caper sounds like: the arm, the taps, the B looking round and the arm going back. It's all made in the page from the logo's own moves, so there are no sound files. It's off until somebody presses Hear it |
 | `site/line.js` | The line down the page. It works itself out from where things are, so moving a section moves the line |
 | `site/404.html` | "There's nobody here" |
 | `site/staticwebapp.config.json` | Security headers, caching and the 404, for Azure Static Web Apps |
@@ -37,6 +38,7 @@ To make the hosting again, or change it: sign in with `az login --use-device-cod
 - Anybody who's asked for less motion gets the finished logo, and the line already drawn.
 - `goat-or-bust-logo.webp` is as supplied in the `goatorbust` repo. Never edit or re-encode it.
 - The Flummox logo and the two screens come from `flummoxv2`'s own code. If the characters change there, take new ones.
+- Nothing makes a noise until somebody asks for it. The picture follows the sound's clock, so they can't drift apart.
 - No cookies, no analytics and nothing from another site. The foot of the page says so, so change that line if it stops being true.
 - No prices. Each game says its own.
 

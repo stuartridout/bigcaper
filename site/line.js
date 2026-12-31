@@ -8,9 +8,9 @@
  */
 (() => {
   const $ = (q) => document.querySelector(q);
-  const logo = $("#logo"), page = $(".page"), again = $("#again"), ends = $("#ends"), sections = [...document.querySelectorAll("[data-stop]")];
+  const logo = $("#logo"), page = $(".page"), again = $("#again"), sounds = $("#sound"), ends = $("#ends"), sections = [...document.querySelectorAll("[data-stop]")];
   if (!logo || !page || !ends) return;
-  const caper = makeCaper(logo), still = matchMedia("(prefers-reduced-motion: reduce)");
+  const caper = makeCaper(logo), sound = makeSound(caper), still = matchMedia("(prefers-reduced-motion: reduce)");
   const RED = "#FF5A45", STROKE = 54, HAND = 176 * 0.95;
 
   const make = (tag, attrs, into) => { const el = document.createElementNS(SVG, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); into?.append(el); return el; };
@@ -142,6 +142,7 @@
 
   let doing = "logo", t = 0, gone = 0, leg = 0, long = 0, tapped = 0, was = 0, frame = 0, waiting = false;
   const say = () => { const playing = doing === "logo" && t < caper.REST; again.textContent = playing ? "Skip this bit" : "Do that again"; };
+  const LETTING_GO = 0.6, TAPPING = 0.75;
 
   function step(now) {
     frame = 0;
@@ -150,11 +151,11 @@
     const away = scrollY > 24;
     let more = true;
     if (doing === "logo") {
-      if (away) { doing = "letting go"; gone = 0; say(); }
-      else if (t < caper.REST) { t = Math.min(caper.REST, t + dt); caper.draw(t); if (t === caper.REST) { say(); more = false; } }
+      if (away) { doing = "letting go"; gone = 0; sound.letGo(caper.reach(t), LETTING_GO); say(); }
+      else if (t < caper.REST) { t = Math.min(caper.REST, sound.time() ?? t + dt); caper.draw(t); if (t === caper.REST) { say(); more = false; } }
       else more = false;
     } else if (doing === "letting go") {
-      gone = Math.min(1, gone + dt / 0.6);
+      gone = Math.min(1, gone + dt / LETTING_GO);
       caper.letGo(t, gone);
       if (gone === 1) { doing = "stretching"; leg = 0; }
     } else if (doing === "stretching") {
@@ -164,12 +165,12 @@
     } else {
       const least = caper.LEG_LONG * scale, to = Math.max(least, away ? wanted(scrollY) : 0), left = to - long;
       long = Math.abs(left) < 0.4 ? to : long + left * (1 - Math.exp(-dt * (away ? 8 : 14)));
-      if (!away && long - least < 6) { paint(0); doing = "logo"; t = caper.REACH; caper.draw(t); say(); }
+      if (!away && long - least < 6) { paint(0); doing = "logo"; t = caper.REACH; sound.caper(t); caper.draw(t); say(); }
       else {
         caper.lend();
         // it's there. Tap, tap
         const there = away && total - long < 1;
-        if (there && tapped < 1) { if (!tapped) ends.classList.add("tapped"); tapped = Math.min(1, tapped + dt / 0.75); }
+        if (there && tapped < 1) { if (!tapped) { ends.classList.add("tapped"); sound.taps(TAPPING / 2); } tapped = Math.min(1, tapped + dt / TAPPING); }
         else if (!there && total - long > innerHeight * 0.3) { tapped = 0; ends.classList.remove("tapped"); }
         const lift = there && tapped < 1 ? Math.abs(Math.sin(tapped * Math.PI * 2)) * 26 * Math.max(0.6, scale) : 0;
         paint(Math.max(0, long - lift), Math.min(9, Math.abs(left) * 0.05) * Math.sin(now * 0.021));
@@ -183,20 +184,33 @@
 
   function start() {
     plan();
-    if (still.matches) { cancelAnimationFrame(frame); frame = 0; doing = "still"; caper.draw(caper.REST); paint(total); again.hidden = true; return; }
-    again.hidden = false;
+    if (still.matches) { cancelAnimationFrame(frame); frame = 0; doing = "still"; caper.draw(caper.REST); paint(total); sound.turnOff(); again.hidden = sounds.hidden = true; return; }
+    again.hidden = false; sounds.hidden = !sound.can;
     if (scrollY > 24) { doing = "line"; caper.letGo(caper.REST, 1); long = Math.max(caper.LEG_LONG * scale, wanted(scrollY)); caper.lend(); paint(long); }
     else { doing = "logo"; paint(0); }
     say(); rest();
   }
 
+  function fromTheTop() {
+    // from further down the arm would let go again straight away
+    if (scrollY > 24) scrollTo({ top: 0, behavior: "instant" });
+    t = 0; doing = "logo"; paint(0); sound.caper(0); say(); rest();
+  }
   again.addEventListener("click", () => {
-    if (doing === "logo" && t < caper.REST) { t = caper.REST; caper.draw(t); say(); return; }
-    t = 0; doing = "logo"; paint(0); say(); rest();
+    if (doing === "logo" && t < caper.REST) { t = caper.REST; sound.hush(); caper.draw(t); say(); return; }
+    fromTheTop();
+  });
+  // it's off until somebody asks for it, and asking for it plays the whole thing again
+  sounds.addEventListener("click", () => {
+    if (sound.on) sound.turnOff(); else { sound.turnOn(); fromTheTop(); }
+    sounds.classList.toggle("on", sound.on);
+    sounds.querySelector("span").textContent = sound.on ? "Hush" : "Hear it";
   });
   addEventListener("scroll", () => { if (doing !== "still") { if (!frame) was = performance.now(); go(); } }, { passive: true });
-  document.addEventListener("visibilitychange", () => { waiting = document.hidden; if (!waiting && doing !== "still") rest(); });
+  document.addEventListener("visibilitychange", () => { waiting = document.hidden; if (waiting) sound.hold(); else sound.carryOn(); if (!waiting && doing !== "still") rest(); });
   still.addEventListener("change", () => { t = 0; start(); });
+  // before the page is measured, because they take up room
+  if (!still.matches) { again.hidden = false; sounds.hidden = !sound.can; }
   let size = "";
   new ResizeObserver(() => {
     const now = `${page.offsetWidth} ${page.offsetHeight} ${innerHeight > innerWidth ? "" : innerHeight}`;

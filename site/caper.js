@@ -119,6 +119,10 @@ function makeCaper(svg) {
   let arrived = false;
   return {
     REST: AT.rest,
+    /** For the sound, which follows the same moves (sound.js). */
+    AT, END, reach, turned,
+    /** How high the arm's end is, from 0 at the foot of the R to 1 along the top. */
+    high: (s) => clamp((213 - at(s).y) / 650, 0, 1),
     /** When the leg's stretched right out and the arm's about to go. */
     REACH: AT.reach,
     LEG_LONG: legLong,

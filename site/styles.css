@@ -60,10 +60,12 @@ a:hover { color: var(--glove); }
 #logo { width: 100%; height: auto; overflow: visible; pointer-events: none; }
 .first .say { margin-top: 30px; }
 .first .say + p { margin-top: 14px; font-size: 1.25rem; }
-.first .press { margin-top: 26px; align-items: center; }
-#again { min-height: 44px; padding: 8px 4px; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; cursor: pointer; }
-#again:hover { color: var(--glove); }
-#again[hidden] { display: none; }
+.first .press { margin-top: 26px; align-items: center; gap: 14px 20px; }
+.quiet { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 4px; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; cursor: pointer; }
+.quiet:hover { color: var(--glove); }
+.quiet[hidden] { display: none; }
+.quiet svg { flex: none; }
+#sound:not(.on) .waves { opacity: 0.55; }
 
 /* The games */
 .game { padding-block: 72px var(--gap); }
@@ -125,6 +127,7 @@ footer p + p { margin-top: 6px; }
   thead td { display: none; }
   tbody th { grid-column: 1 / -1; }
   .press .go { flex: 1 1 auto; }
+  .first .press .go { flex-basis: 100%; }
 }
 
 @media (min-width: 720px) {
