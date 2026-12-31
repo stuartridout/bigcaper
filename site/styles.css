@@ -1,0 +1,168 @@
+/* Big Caper Games. Night Shift: the colours are the logo's own. */
+@font-face { font-family: Fredoka; src: url(fonts/fredoka-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: Outfit; src: url(fonts/outfit-500.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: Outfit; src: url(fonts/outfit-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+
+:root {
+  color-scheme: dark;
+  --night: #17182E;
+  --cream: #FFF1D6;
+  --red: #FF5A45;      /* the R and its arm, and nothing else */
+  --glove: #FFD43B;    /* the glove, and whatever it wants you to press */
+  --tan: #DDB886;      /* the side of the B: quiet lines */
+  --goat: #0B5A5E;     /* GOAT or BUST's own teal */
+  --flummox: #3F1D4E;  /* Flummox's own plum */
+  --lane: max(40px, 9.5vw); /* room down the side for the line */
+  --gap: max(104px, 27vw); /* room between sections for it to loop. The line gets fatter as the logo gets wider, so this does too */
+  --big: clamp(2.125rem, 1.35rem + 3.3vw, 3.75rem);
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body { margin: 0; background: var(--night); color: var(--cream); font: 500 1.125rem/1.5 Outfit, "Trebuchet MS", sans-serif; overflow-x: clip; }
+h1, h2, h3, p, ul, dl, dd, figure, table { margin: 0; padding: 0; }
+h2, .say { font: 700 var(--big)/1.04 Fredoka, "Arial Rounded MT Bold", sans-serif; letter-spacing: -0.01em; text-wrap: balance; }
+h3 { font: 700 1.5rem/1.15 Fredoka, "Arial Rounded MT Bold", sans-serif; }
+p { max-width: 34em; text-wrap: pretty; }
+img, svg { display: block; max-width: 100%; }
+img { height: auto; }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 2px; }
+a:hover { color: var(--glove); }
+:focus-visible { outline: 4px solid var(--glove); outline-offset: 4px; border-radius: 8px; }
+.skip { position: absolute; left: 16px; top: -80px; z-index: 5; background: var(--glove); color: var(--night); padding: 12px 20px; border-radius: 999px; font-weight: 700; }
+.skip:focus { top: 12px; }
+.skip:hover { color: var(--night); }
+
+/* The line's behind the words, and its hand's in front of them */
+.page { position: relative; overflow: clip; }
+.line { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; overflow: visible; max-width: none; }
+.hand { z-index: 3; }
+.in { position: relative; z-index: 2; width: min(100%, 1320px); margin-inline: auto; padding-inline: max(20px, env(safe-area-inset-left)) calc(20px + var(--lane)); }
+#lanes { position: absolute; left: 20px; right: 20px; top: 0; height: 0; }
+
+/* Something to press */
+.go { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 12px 28px; border: 0; border-radius: 999px; background: var(--glove); color: var(--night); font: 700 1.25rem/1.15 Fredoka, "Arial Rounded MT Bold", sans-serif; text-align: center; text-decoration: none; cursor: pointer; }
+.go:hover { background: var(--cream); color: var(--night); }
+.go:active { transform: translateY(2px); }
+.go:focus-visible { border-radius: 999px; outline-color: var(--cream); }
+.go.other { background: transparent; color: var(--cream); box-shadow: inset 0 0 0 3px var(--cream); }
+.go.other:hover { background: var(--cream); color: var(--night); }
+.press { display: flex; flex-wrap: wrap; gap: 14px; }
+
+/* The top */
+.top { padding-top: 10px; padding-right: 20px; }
+.top ul { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; list-style: none; max-width: 420px; }
+.top a { display: inline-flex; align-items: center; min-height: 44px; font-size: clamp(0.9rem, 4.1vw, 1rem); font-weight: 700; text-decoration: none; }
+.top a:hover { text-decoration: underline; }
+.first { padding-bottom: calc(var(--gap) * 0.9); }
+.first h1 { margin: 12px -34px 0 -8px; }
+#logo { width: 100%; height: auto; overflow: visible; pointer-events: none; }
+.first .say { margin-top: 30px; }
+.first .say + p { margin-top: 14px; font-size: 1.25rem; }
+.first .press { margin-top: 26px; align-items: center; }
+#again { min-height: 44px; padding: 8px 4px; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; cursor: pointer; }
+#again:hover { color: var(--glove); }
+#again[hidden] { display: none; }
+
+/* The games */
+.game { padding-block: 72px var(--gap); }
+.goat { background: var(--goat); }
+.flummox { background: var(--flummox); }
+.game .in { display: grid; gap: 32px; }
+.game .words { display: grid; gap: 18px; justify-items: start; }
+.game .words > p { font-size: 1.25rem; }
+.game .press { margin-top: 10px; }
+.facts { display: flex; flex-wrap: wrap; gap: 10px 28px; list-style: none; font-weight: 700; }
+.facts li { padding-left: 24px; position: relative; }
+.facts li::before { content: ""; position: absolute; left: 0; top: 0.36em; width: 12px; height: 12px; border-radius: 50%; background: var(--glove); }
+.goat .art { width: min(100%, 420px); justify-self: center; }
+.flummox .name { width: min(100%, 400px); }
+.flummox h2 { font-size: calc(var(--big) * 0.82); }
+.goat h2 { font-size: calc(var(--big) * 0.82); }
+
+.screens { position: relative; padding: 0 0 9% 0; }
+.tv { border: clamp(8px, 1.4vw, 16px) solid #12051A; border-radius: clamp(14px, 2vw, 26px); background: #12051A; }
+.tv img { width: 100%; border-radius: clamp(6px, 0.9vw, 12px); }
+.phone { position: absolute; right: 4%; bottom: 0; width: 25%; border: clamp(4px, 0.6vw, 8px) solid #12051A; border-radius: clamp(14px, 2.2vw, 30px); overflow: hidden; background: #12051A; box-shadow: 0 0 0 clamp(4px, 0.6vw, 7px) var(--flummox); }
+
+/* Which one */
+.which { padding-block: 72px var(--gap); }
+.which h2 + p { margin-top: 14px; }
+table { width: 100%; margin-top: 34px; border-collapse: collapse; text-align: left; }
+th, td { vertical-align: top; font-weight: 500; text-wrap: pretty; }
+thead th { font: 700 1.375rem/1.15 Fredoka, "Arial Rounded MT Bold", sans-serif; }
+tbody th { font-weight: 700; color: var(--glove); }
+tbody tr { border-top: 2px solid color-mix(in srgb, var(--tan) 45%, var(--night)); }
+
+/* About, and saying hello */
+.about { padding-block: 72px 0; }
+.about .in { display: grid; gap: 40px; }
+.about h2 + p { margin-top: 18px; font-size: 1.25rem; }
+.about p + p { margin-top: 1em; }
+.ways { display: grid; gap: 26px; list-style: none; }
+.ways p { margin-top: 6px; }
+.hello { padding-block: calc(var(--gap) * 0.9) 84px; }
+.hello .in { display: grid; gap: 18px; }
+.hello .press { margin-top: max(128px, 28vw); } /* room for the hand to come down */
+.help { font-size: 1rem; line-height: 1.6; margin-top: 14px; }
+.hello h2 + p { margin-top: 14px; font-size: 1.25rem; }
+.help a { display: inline-block; padding-block: 4px; }
+@keyframes tapped { 0%, 48%, 100% { transform: none; } 16%, 66% { transform: scale(1.05, 0.86) translateY(4px); } }
+@media (prefers-reduced-motion: no-preference) { #ends.tapped { animation: tapped 0.75s ease-out 0.05s; } }
+
+footer { border-top: 2px solid color-mix(in srgb, var(--tan) 45%, var(--night)); padding-block: 30px 44px; font-size: 1rem; line-height: 1.6; }
+footer ul { display: flex; flex-wrap: wrap; gap: 0 24px; list-style: none; font-weight: 700; margin-bottom: 12px; }
+footer li a { display: inline-flex; align-items: center; min-height: 44px; }
+footer p { max-width: 46em; }
+footer p + p { margin-top: 6px; }
+
+/* A phone has two columns of answers under each question */
+@media (max-width: 719px) {
+  table, thead, tbody { display: block; }
+  tr { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 18px; padding-block: 14px; }
+  thead tr { padding-top: 0; }
+  thead td { display: none; }
+  tbody th { grid-column: 1 / -1; }
+  .press .go { flex: 1 1 auto; }
+}
+
+@media (min-width: 720px) {
+  .in { padding-inline: 32px calc(32px + var(--lane)); }
+  th, td { padding: 16px 28px 16px 0; }
+  .game .in, .about .in { gap: 44px; }
+  .ways { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (min-width: 900px) {
+  :root { --gap: 236px; --lane: clamp(76px, 9.5vw, 128px); }
+  body { font-size: 1.1875rem; }
+  .in { padding-inline: calc(24px + var(--lane)); }
+  #lanes { left: calc(24px + var(--lane) * 0.4); right: calc(24px + var(--lane) * 0.4); }
+  .top { padding: 18px calc(24px + var(--lane)) 0; }
+  .top ul { justify-content: center; gap: 0 40px; max-width: none; }
+  .top a { font-size: 1.125rem; }
+  .first h1 { width: min(100%, 83svh, 920px); margin: 22px auto 0; }
+  .first .under { text-align: center; }
+  .first .say { margin-top: 26px; font-size: min(3.9vw, 3.2rem); white-space: nowrap; }
+  .first .say + p { margin: 10px auto 0; }
+  .first .press { margin-top: 22px; justify-content: center; gap: 10px 26px; }
+  .first { padding-bottom: 110px; }
+  .game { padding-block: 130px var(--gap); }
+  .game .in { grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr); align-items: center; gap: 64px; }
+  .goat .art { width: 100%; max-width: 520px; }
+  .flummox .in { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+  .which { padding-block: 168px 120px; }
+  .about .in { grid-template-columns: 1fr 1fr; gap: 72px; }
+  .ways { grid-template-columns: 1fr; }
+  .about { padding-top: 40px; }
+  .hello { padding-block: 170px 110px; }
+  .hello .in { grid-template-columns: 1fr 1fr; gap: 24px 72px; align-items: end; }
+  .hello .press { margin-top: 210px; justify-self: start; }
+}
+
+/* The page for an address that isn't there */
+.lost { min-height: 100svh; display: grid; align-content: center; justify-items: center; text-align: center; gap: 16px; padding: 32px 20px; }
+.lost svg { width: min(100%, 62svh, 720px); height: auto; overflow: visible; }
+.lost h1 { font: 700 var(--big)/1.04 Fredoka, "Arial Rounded MT Bold", sans-serif; text-wrap: balance; }
+.lost .go { margin-top: 10px; }

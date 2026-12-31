@@ -1,0 +1,13 @@
+{
+  "name": "Big Caper Games",
+  "short_name": "Big Caper",
+  "lang": "en-GB",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#17182E",
+  "theme_color": "#17182E",
+  "icons": [
+    { "src": "assets/icon.svg", "type": "image/svg+xml", "sizes": "any" },
+    { "src": "assets/icon-512.png", "type": "image/png", "sizes": "512x512" }
+  ]
+}
